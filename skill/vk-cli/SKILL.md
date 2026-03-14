@@ -20,7 +20,7 @@ description: Work with the vk-cli project — VK.com CLI in Python (vk_api, clic
 
 - `auth` — open browser, prompt for token/URL, save.
 - `login` — save token from `--token` or `--url`; no args = show hint.
-- `me`, `wall`, `post`, `search` — need token via `get_api()`. Search: `--type users|groups|wall`; for wall, `--owner ID` (0 = current user, negative = group).
+- `me`, `wall`, `post`, `search`, `photos` — need token via `get_api()`. Search: `--type users|groups|wall`; for wall, `--owner ID` (0 = current user, negative = group). Photos: `--owner` (required; negative = group), `--album` (default wall), outputs best-size URL per photo.
 - Global `--json` for machine-readable output (ctx.parent.obj["json"]).
 
 ## VK API limits

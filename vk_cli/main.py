@@ -13,6 +13,20 @@ def _json_output(data: dict | list) -> None:
     click.echo(json.dumps(data, ensure_ascii=False, indent=None))
 
 
+def _best_photo_url(photo: dict) -> str | None:
+    """Из объекта фото возвращает URL лучшего размера (sizes или photo_*)."""
+    sizes = photo.get("sizes") or []
+    if sizes:
+        by_width = sorted(sizes, key=lambda s: s.get("width", 0) or 0, reverse=True)
+        for s in by_width:
+            if s.get("url"):
+                return s["url"]
+    for key in ("photo_2560", "photo_1280", "photo_807", "photo_604", "photo_130", "photo_75"):
+        if photo.get(key):
+            return photo[key]
+    return None
+
+
 @click.group()
 @click.option(
     "--json",
@@ -189,6 +203,55 @@ def search(ctx: click.Context, query: tuple, search_type: str, owner: int, count
     except Exception as e:
         raise SystemExit(f"Ошибка API: {e}") from e
 
+
+@cli.command("photos")
+@click.option(
+    "--owner", "-o", type=int, required=True, help="ID владельца (группа: отрицательный, пользователь: положительный)"
+)
+@click.option(
+    "--album",
+    "album_id",
+    default="wall",
+    help="ID альбома или wall/profile/saved (по умолчанию wall)",
+)
+@click.option("--count", "-n", type=int, default=20, help="Количество фото (макс. 1000)")
+@click.option("--offset", type=int, default=0, help="Смещение")
+@click.option("--json", "output_json", is_flag=True, help="Вывод в формате JSON")
+@click.pass_context
+def photos(
+    ctx: click.Context,
+    owner: int,
+    album_id: str,
+    count: int,
+    offset: int,
+    output_json: bool,
+):
+    """Список фото с ссылками (стена, альбом группы или пользователя)."""
+    api = get_api()
+    try:
+        kwargs = {
+            "owner_id": owner,
+            "album_id": album_id,
+            "count": min(count, 1000),
+            "offset": offset,
+            "photo_sizes": 1,
+        }
+        r = api.photos.get(**kwargs)
+    except Exception as e:
+        raise SystemExit(f"Ошибка API: {e}") from e
+    items = r.get("items", [])
+    if output_json or (ctx.parent and ctx.parent.obj or {}).get("json"):
+        out = [{"id": p.get("id"), "url": _best_photo_url(p)} for p in items]
+        _json_output({"count": len(out), "items": out})
+        return
+    for photo in items:
+        url = _best_photo_url(photo)
+        if url:
+            click.echo(url)
+        else:
+            click.echo(f"[id{photo.get('id')}] (no url)", err=True)
+    if not items:
+        click.echo("Фото не найдено.")
 
 @cli.command("me")
 @click.pass_context

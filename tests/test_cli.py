@@ -189,3 +189,38 @@ def test_search_wall_with_owner(runner, tmp_config_dir, fake_vk_api):
     call_kwargs = fake_vk_api.wall.search.call_args[1]
     assert call_kwargs["owner_id"] == -12345678
     assert call_kwargs["query"] == "test"
+
+
+def test_photos_outputs_urls(runner, tmp_config_dir, fake_vk_api):
+    import vk_cli.config as config
+
+    config.set_token("test")
+    fake_vk_api.photos.get.return_value = {
+        "items": [
+            {"id": 1, "sizes": [{"url": "https://example.com/photo1.jpg", "width": 604}]},
+            {"id": 2, "sizes": [{"url": "https://example.com/photo2.jpg", "width": 130}]},
+        ],
+    }
+    result = runner.invoke(cli, ["photos", "--owner", "-12345678", "-n", "2"])
+    assert result.exit_code == 0
+    assert "https://example.com/photo1.jpg" in result.output
+    assert "https://example.com/photo2.jpg" in result.output
+    fake_vk_api.photos.get.assert_called_once()
+    call_kwargs = fake_vk_api.photos.get.call_args[1]
+    assert call_kwargs["owner_id"] == -12345678
+    assert call_kwargs["album_id"] == "wall"
+
+
+def test_photos_json_output(runner, tmp_config_dir, fake_vk_api):
+    import vk_cli.config as config
+
+    config.set_token("test")
+    fake_vk_api.photos.get.return_value = {
+        "items": [{"id": 1, "sizes": [{"url": "https://cdn.example/1.jpg", "width": 604}]}],
+    }
+    result = runner.invoke(cli, ["photos", "--owner", "-1", "--json"])
+    assert result.exit_code == 0
+    data = json.loads(result.output)
+    assert data["count"] == 1
+    assert data["items"][0]["id"] == 1
+    assert data["items"][0]["url"] == "https://cdn.example/1.jpg"

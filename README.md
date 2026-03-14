@@ -70,6 +70,7 @@ Output is a single-line JSON. For `me` you get the profile object; for `wall` an
 | `vk-cli search "query"` | Search users (default) |
 | `vk-cli search "query" --type groups` | Search communities |
 | `vk-cli search "query" --type wall` | Search your wall (use `--owner ID` for another wall; negative ID = group) |
+| `vk-cli photos --owner ID` | List photo URLs from a wall/album (group: negative ID; use `--album` for album id or `wall`) |
 
 ### Examples
 
@@ -94,6 +95,12 @@ vk-cli search "python" --type wall --owner -12345678
 
 # search a user's wall (use their numeric ID)
 vk-cli search "topic" --type wall --owner 12345
+
+# photo URLs from a group wall
+vk-cli photos --owner -12345678
+
+# photo URLs from a specific album (numeric album id)
+vk-cli photos --owner -12345678 --album 123456789
 ```
 
 ## Development: lint and tests
