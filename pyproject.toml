@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vk-cli"
+version = "0.1.0"
+description = "Консольный клиент для vk.com"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "vk_api>=11.9.9",
+    "click>=8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.1.0",
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+
+[project.scripts]
+vk-cli = "vk_cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["vk_cli*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["vk_cli", "tests"]
+exclude = [".venv", "__pycache__"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["vk_cli"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = ["raise SystemExit", "raise NotImplementedError"]
