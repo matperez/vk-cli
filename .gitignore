@@ -33,4 +33,7 @@ htmlcov/
 # Agent memory (local)
 AGENTS.md
 
+# Cursor IDE (local)
+.cursor/
+
 .cursor/
